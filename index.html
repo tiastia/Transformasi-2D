@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2D Transformation Simulator</title>
+  <link rel="stylesheet" href="style.css?v=11">
+</head>
+<body>
+  <!-- Topbar -->
+  <header class="topbar">
+    <h1>2D Transformation Simulator</h1>
+  </header>
+
+  <main class="layout">
+    <!-- Kolom kiri: stage -->
+    <section class="stage">
+      <div class="toolbar">
+        <button class="btn icon" id="btnZoomIn" title="Perbesar">+</button>
+        <button class="btn icon" id="btnZoomOut" title="Perkecil">−</button>
+        <button class="btn icon" id="btnHome" title="Tampilan awal">⌂</button>
+        <label class="chk"><input type="checkbox" id="snap" checked> Snap ke grid</label>
+        <span id="cursorInfo" class="cursor-info">x = –, y = –</span>
+      </div>
+
+      <canvas id="canvas"></canvas>
+
+      <div class="card">
+        <h2>Informasi Koordinat</h2>
+        <table id="infoTable">
+          <thead>
+            <tr><th>Titik</th><th>Sebelum</th><th id="thAfter">Sesudah</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div id="pointCalc" class="calc" hidden></div>
+      </div>
+    </section>
+
+    <!-- Kolom kanan: panel -->
+    <aside class="panel">
+      <div class="card">
+        <h2>Pilihan Objek</h2>
+        <select id="shape">
+          <option value="triangle">Segitiga</option>
+          <option value="square">Persegi</option>
+          <option value="rectangle">Persegi Panjang</option>
+          <option value="custom">Objek Kustom</option>
+        </select>
+        <button class="btn" id="btnDraw">Gambar Objek</button>
+      </div>
+
+      <div class="card">
+        <h2>Jenis Transformasi</h2>
+        <div class="tf-grid" role="radiogroup" aria-label="Jenis transformasi">
+          <label class="tf-opt"><input type="radio" name="tf" id="useT" checked><span>Translasi</span></label>
+          <label class="tf-opt"><input type="radio" name="tf" id="useR"><span>Rotasi</span></label>
+          <label class="tf-opt"><input type="radio" name="tf" id="useF"><span>Refleksi</span></label>
+          <label class="tf-opt"><input type="radio" name="tf" id="useD"><span>Dilatasi</span></label>
+        </div>
+
+        <div class="tf-pane" id="paneT">
+          <div class="grid2">
+            <div class="row"><label for="tx">Tx</label><input id="tx" type="number" step="any" value="3"></div>
+            <div class="row"><label for="ty">Ty</label><input id="ty" type="number" step="any" value="2"></div>
+          </div>
+        </div>
+        <div class="tf-pane" id="paneR" hidden>
+          <div class="row"><label for="angle">Sudut (°)</label><input id="angle" type="number" step="any" value="90"></div>
+          <div class="sub-label">Pusat rotasi (a, b)</div>
+          <div class="grid2">
+            <div class="row"><label for="cxR">a</label><input id="cxR" type="number" step="any" value="0"></div>
+            <div class="row"><label for="cyR">b</label><input id="cyR" type="number" step="any" value="0"></div>
+          </div>
+        </div>
+        <div class="tf-pane" id="paneF" hidden>
+          <div class="row">
+            <label for="axis">Refleksi terhadap</label>
+            <select id="axis">
+              <option value="x">Sumbu X</option>
+              <option value="y">Sumbu Y</option>
+              <option value="yx">Garis y = x</option>
+              <option value="origin">Titik asal (0,0)</option>
+              <option value="vline">Garis x = h</option>
+              <option value="hline">Garis y = k</option>
+              <option value="point">Titik (a, b)</option>
+            </select>
+          </div>
+          <div class="row" id="reflH" hidden><label for="refH">h (garis x = h)</label><input id="refH" type="number" step="any" value="2"></div>
+          <div class="row" id="reflK" hidden><label for="refK">k (garis y = k)</label><input id="refK" type="number" step="any" value="2"></div>
+          <div class="grid2" id="reflP" hidden>
+            <div class="row"><label for="refA">a</label><input id="refA" type="number" step="any" value="1"></div>
+            <div class="row"><label for="refB">b</label><input id="refB" type="number" step="any" value="1"></div>
+          </div>
+        </div>
+        <div class="tf-pane" id="paneD" hidden>
+          <div class="row"><label for="scale">Faktor skala k</label><input id="scale" type="number" step="any" value="2"></div>
+          <div class="sub-label">Pusat dilatasi (a, b)</div>
+          <div class="grid2">
+            <div class="row"><label for="cxD">a</label><input id="cxD" type="number" step="any" value="0"></div>
+            <div class="row"><label for="cyD">b</label><input id="cyD" type="number" step="any" value="0"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card actions-card">
+        <label class="chk"><input type="checkbox" id="useAnim" checked> Animasi</label>
+        <div class="actions">
+          <button class="btn primary block" id="btnApply">Transformasi</button>
+          <div class="actions-sub">
+            <button class="btn ghost undo" id="btnUndo" title="Batalkan langkah terakhir (Ctrl/⌘ + Z)" disabled>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+              Undo
+            </button>
+            <button class="btn ghost reset" id="btnReset" title="Kembalikan objek ke posisi awal" disabled>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              Reset
+            </button>
+          </div>
+        </div>
+        <p id="msg" class="msg" aria-live="polite"></p>
+      </div>
+      <div class="card">
+        <h2>Riwayat Transformasi</h2>
+        <ol id="histList"></ol>
+        <div id="stepDetail" class="detail" hidden></div>
+      </div>
+    </aside>
+  </main>
+  <script src="script.js?v=11"></script>
+</body>
+</html>
